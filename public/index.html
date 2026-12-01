@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#140f33">
+<title>Ludo 6 — jogue com até 6 amigos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+
+<main id="app">
+  <!-- MENU -->
+  <section id="menu" class="screen active">
+    <div class="logo">
+      <div class="logo-hex"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <h1>LUDO <b>6</b></h1>
+      <p>Seis cores. Um tabuleiro. Amizades em risco.</p>
+    </div>
+    <div class="card">
+      <label class="field"><span>Seu nome</span>
+        <input id="inName" maxlength="12" placeholder="Jogador" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="btn primary" id="btnLocal">🎲 Jogar neste aparelho</button>
+      <button class="btn accent" id="btnCreate">🌐 Criar sala online</button>
+      <div class="join">
+        <input id="inCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código da sala">
+        <button class="btn" id="btnJoin">Entrar</button>
+      </div>
+      <p class="hint" id="netHint" hidden>Modo online indisponível: abra o jogo pelo servidor (<code>node server.js</code>).</p>
+      <p class="err" id="menuErr" role="alert"></p>
+    </div>
+    <button class="link" id="btnRules">Como jogar</button>
+  </section>
+
+  <!-- CONFIG LOCAL -->
+  <section id="setup" class="screen">
+    <header class="bar"><button class="ico" data-back aria-label="Voltar">←</button><h2>Partida local</h2><span></span></header>
+    <div class="card">
+      <p class="sub">Toque num lugar para alternar entre <b>Pessoa</b>, <b>Bot</b> e <b>Vazio</b>.</p>
+      <ul class="slots" id="slots"></ul>
+      <div class="seg" id="segPiecesLocal" role="group" aria-label="Peças por jogador">
+        <button data-n="2" class="on">2 peças · rápido</button><button data-n="4">4 peças · longo</button>
+      </div>
+      <button class="btn primary" id="btnStartLocal">Começar</button>
+    </div>
+  </section>
+
+  <!-- SALA ONLINE -->
+  <section id="lobby" class="screen">
+    <header class="bar"><button class="ico" id="btnLeaveLobby" aria-label="Sair da sala">←</button><h2>Sala online</h2><span></span></header>
+    <div class="card">
+      <div class="code-box">
+        <small>Código da sala</small>
+        <strong id="roomCode">----</strong>
+        <button class="btn small" id="btnCopy">🔗 Copiar convite</button>
+      </div>
+      <ul class="slots" id="lobbySlots"></ul>
+      <div id="hostTools">
+        <div class="seg" id="segPiecesNet" role="group" aria-label="Peças por jogador">
+          <button data-n="2" class="on">2 peças · rápido</button><button data-n="4">4 peças · longo</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnAddBot">+ Bot</button>
+          <button class="btn primary grow" id="btnStartNet">Começar</button>
+        </div>
+      </div>
+      <p class="sub center" id="lobbyWait" hidden>Aguardando o anfitrião começar…</p>
+    </div>
+  </section>
+
+  <!-- JOGO -->
+  <section id="game" class="screen">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="reconn" hidden>Reconectando…</div>
+    </div>
+    <div id="dock">
+      <div class="dock-side">
+        <button class="ico" id="btnExit" aria-label="Sair da partida">✕</button>
+        <button class="ico" id="btnSound" aria-label="Som">🔊</button>
+      </div>
+      <div id="diceWrap">
+        <div id="status">&nbsp;</div>
+        <button id="dice" aria-label="Rolar dado"><div class="cube" id="cube"></div></button>
+      </div>
+      <div class="dock-side right">
+        <button class="ico" id="btnVib" aria-label="Vibração">📳</button>
+        <button class="ico" id="btnEmote" aria-label="Reações">😀</button>
+      </div>
+      <div id="emotes" hidden></div>
+    </div>
+  </section>
+</main>
+
+<!-- RESULTADO -->
+<div class="modal" id="results" hidden>
+  <div class="sheet">
+    <h2>🏆 Fim de jogo</h2>
+    <ol id="rank"></ol>
+    <p class="sub center" id="resWait" hidden>Aguardando o anfitrião…</p>
+    <div class="row">
+      <button class="btn" id="btnResExit">Sair</button>
+      <button class="btn primary grow" id="btnAgain">Jogar de novo</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGRAS -->
+<div class="modal" id="rules" hidden>
+  <div class="sheet">
+    <h2>Como jogar</h2>
+    <ul class="rules">
+      <li>🎲 Tire <b>6</b> para tirar uma peça da base. Sem peças em jogo, você tem até <b>3 tentativas</b>.</li>
+      <li>🔁 Tirar 6, <b>capturar</b> ou <b>chegar ao centro</b> dá outra jogada. Três 6 seguidos: perde a vez.</li>
+      <li>💥 Cair na casa de um adversário manda a peça dele de volta à base.</li>
+      <li>⭐ Casas com estrela e casas de saída são seguras.</li>
+      <li>🏠 Dê a volta no tabuleiro e suba a reta da sua cor. O centro exige o número exato.</li>
+      <li>🏆 Vence quem levar todas as peças ao centro primeiro. Uma peça de cada jogador já começa em jogo.</li>
+    </ul>
+    <button class="btn primary" data-close>Entendi</button>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
